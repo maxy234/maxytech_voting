@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Election System - Home</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <img src="assets/logo.png" alt="School Logo" onerror="this.src='https://via.placeholder.com/50'">
+                <h1>SRC Election 2026</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="about-election.html">About</a></li>
+                    <li><a href="results.html">Results</a></li>
+                    <li><a href="login.html" class="login-btn">Login</a></li>
+                    <li><a href="register.html" class="register-btn">Register</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1 class="animate-on-scroll">Welcome to SRC Election 2026</h1>
+            <p class="animate-on-scroll">Your Voice, Your Choice, Your Future</p>
+            
+            <div class="countdown-timer">
+                <div class="countdown-item">
+                    <span id="days">0</span>
+                    <label>Days</label>
+                </div>
+                <div class="countdown-item">
+                    <span id="hours">0</span>
+                    <label>Hours</label>
+                </div>
+                <div class="countdown-item">
+                    <span id="minutes">0</span>
+                    <label>Minutes</label>
+                </div>
+                <div class="countdown-item">
+                    <span id="seconds">0</span>
+                    <label>Seconds</label>
+                </div>
+            </div>
+            
+            <div class="hero-buttons">
+                <a href="register.html" class="btn btn-primary">Register to Vote</a>
+                <a href="login.html" class="btn btn-secondary">Login</a>
+            </div>
+        </section>
+
+        <section class="features">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary-color);">How to Vote</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+                <div class="card animate-on-scroll">
+                    <i class="fas fa-user-plus" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                    <h3>Step 1: Register</h3>
+                    <p>Create your account using your student ID and class information.</p>
+                </div>
+                
+                <div class="card animate-on-scroll">
+                    <i class="fas fa-sign-in-alt" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                    <h3>Step 2: Login</h3>
+                    <p>Login with your credentials to access the voting platform.</p>
+                </div>
+                
+                <div class="card animate-on-scroll">
+                    <i class="fas fa-check-circle" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                    <h3>Step 3: Vote</h3>
+                    <p>Select your preferred candidates for each position.</p>
+                </div>
+                
+                <div class="card animate-on-scroll">
+                    <i class="fas fa-chart-bar" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                    <h3>Step 4: View Results</h3>
+                    <p>Check real-time results after casting your vote.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="important-dates" style="margin-top: 3rem;">
+            <div class="card" style="text-align: center;">
+                <h2 style="color: var(--primary-color); margin-bottom: 1rem;">Important Dates</h2>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                    <div>
+                        <i class="fas fa-calendar-alt" style="color: var(--secondary-color);"></i>
+                        <p><strong>Registration Closes:</strong> Feb 28, 2026</p>
+                    </div>
+                    <div>
+                        <i class="fas fa-calendar-check" style="color: var(--secondary-color);"></i>
+                        <p><strong>Voting Starts:</strong> Mar 1, 2026</p>
+                    </div>
+                    <div>
+                        <i class="fas fa-calendar-times" style="color: var(--secondary-color);"></i>
+                        <p><strong>Voting Ends:</strong> Mar 5, 2026</p>
+                    </div>
+                    <div>
+                        <i class="fas fa-trophy" style="color: var(--secondary-color);"></i>
+                        <p><strong>Results Announced:</strong> Mar 6, 2026</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="background: var(--primary-color); color: var(--white); text-align: center; padding: 2rem; margin-top: 3rem;">
+        <p>&copy; 2026 School Election System. All rights reserved.</p>
+        <p>Powered by Student Representative Council</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

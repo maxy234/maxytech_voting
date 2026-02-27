@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Your Vote - School Election System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .voting-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .welcome-card h2 {
+            color: var(--primary-color);
+        }
+
+        .welcome-card .student-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .student-info p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        .student-info strong {
+            color: var(--primary-color);
+        }
+
+        .position-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .position-title {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--secondary-color);
+        }
+
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .candidate-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .candidate-card.selected {
+            border-color: var(--secondary-color);
+            background: linear-gradient(135deg, #fff3cd, #ffe69c);
+        }
+
+        .candidate-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            overflow: hidden;
+            border: 3px solid var(--primary-color);
+        }
+
+        .candidate-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .candidate-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .candidate-message {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .vote-radio {
+            margin-top: 1rem;
+        }
+
+        .vote-radio input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin: 3rem 0;
+        }
+
+        .btn-vote {
+            background: linear-gradient(135deg, var(--primary-color), #2E7D32);
+            color: white;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-vote:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,100,0,0.2);
+        }
+
+        .btn-vote:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 2px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <img src="assets/logo.png" alt="School Logo" onerror="this.src='https://via.placeholder.com/50x50?text=Logo'">
+                <h1>SRC Election 2026</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about-election.html">About</a></li>
+                    <li><a href="results.html">Results</a></li>
+                    <li><button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="voting-container">
+        <div class="welcome-card">
+            <h2><i class="fas fa-vote-yea"></i> Cast Your Vote</h2>
+            <div class="student-info" id="studentInfo">
+                <p><strong>Loading...</strong></p>
+            </div>
+        </div>
+
+        <div id="alert" class="alert">
+            <i class="fas fa-info-circle"></i>
+            <span id="alertMessage"></span>
+        </div>
+
+        <!-- President Position -->
+        <div class="position-section">
+            <h3 class="position-title"><i class="fas fa-user-tie"></i> President</h3>
+            <div class="candidates-grid" id="president-candidates">
+                <!-- Candidates will be loaded dynamically -->
+                <div class="candidate-card" onclick="selectCandidate(1, 1)">
+                    <div class="candidate-image">
+                        <img src="https://via.placeholder.com/120" alt="Candidate">
+                    </div>
+                    <h4 class="candidate-name">John Doe</h4>
+                    <p class="candidate-message">"Leading with integrity and vision"</p>
+                    <div class="vote-radio">
+                        <input type="radio" name="president" value="1">
+                    </div>
+                </div>
+                
+                <div class="candidate-card" onclick="selectCandidate(1, 2)">
+                    <div class="candidate-image">
+                        <img src="https://via.placeholder.com/120" alt="Candidate">
+                    </div>
+                    <h4 class="candidate-name">Jane Smith</h4>
+                    <p class="candidate-message">"Together we can achieve more"</p>
+                    <div class="vote-radio">
+                        <input type="radio" name="president" value="2">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vice President Position -->
+        <div class="position-section">
+            <h3 class="position-title"><i class="fas fa-user-tie"></i> Vice President</h3>
+            <div class="candidates-grid" id="vp-candidates">
+                <div class="candidate-card" onclick="selectCandidate(2, 3)">
+                    <div class="candidate-image">
+                        <img src="https://via.placeholder.com/120" alt="Candidate">
+                    </div>
+                    <h4 class="candidate-name">Sarah Williams</h4>
+                    <p class="candidate-message">"Committed to excellence"</p>
+                    <div class="vote-radio">
+                        <input type="radio" name="vice-president" value="3">
+                    </div>
+                </div>
+                
+                <div class="candidate-card" onclick="selectCandidate(2, 4)">
+                    <div class="candidate-image">
+                        <img src="https://via.placeholder.com/120" alt="Candidate">
+                    </div>
+                    <h4 class="candidate-name">David Brown</h4>
+                    <p class="candidate-message">"Making student voices heard"</p>
+                    <div class="vote-radio">
+                        <input type="radio" name="vice-president" value="4">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secretary Position -->
+        <div class="position-section">
+            <h3 class="position-title"><i class="fas fa-user-tie"></i> Secretary</h3>
+            <div class="candidates-grid" id="secretary-candidates">
+                <div class="candidate-card" onclick="selectCandidate(3, 5)">
+                    <div class="candidate-image">
+                        <img src="https://via.placeholder.com/120" alt="Candidate">
+                    </div>
+                    <h4 class="candidate-name">Emily Davis</h4>
+                    <p class="candidate-message">"Organized and dedicated"</p>
+                    <div class="vote-radio">
+                        <input type="radio" name="secretary" value="5">
+                    </div>
+                </div>
+                
+                <div class="candidate-card" onclick="selectCandidate(3, 6)">
+                    <div class="candidate-image">
+                        <img src="https://via.placeholder.com/120" alt="Candidate">
+                    </div>
+                    <h4 class="candidate-name">James Wilson</h4>
+                    <p class="candidate-message">"Efficiency and transparency"</p>
+                    <div class="vote-radio">
+                        <input type="radio" name="secretary" value="6">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Treasurer Position -->
+        <div class="position-section">
+            <h3 class="position-title"><i class="fas fa-user-tie"></i> Treasurer</h3>
+            <div class="candidates-grid" id="treasurer-candidates">
+                <div class="candidate-card" onclick="selectCandidate(4, 7)">
+                    <div class="candidate-image">
+                        <img src="https://via.placeholder.com/120" alt="Candidate">
+                    </div>
+                    <h4 class="candidate-name">Lisa Anderson</h4>
+                    <p class="candidate-message">"Financial responsibility"</p>
+                    <div class="vote-radio">
+                        <input type="radio" name="treasurer" value="7">
+                    </div>
+                </div>
+                
+                <div class="candidate-card" onclick="selectCandidate(4, 8)">
+                    <div class="candidate-image">
+                        <img src="https://via.placeholder.com/120" alt="Candidate">
+                    </div>
+                    <h4 class="candidate-name">Robert Taylor</h4>
+                    <p class="candidate-message">"Managing resources wisely"</p>
+                    <div class="vote-radio">
+                        <input type="radio" name="treasurer" value="8">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="submit-section">
+            <button class="btn-vote" id="submitVote" onclick="submitVote()" disabled>
+                <i class="fas fa-paper-plane"></i> Submit Your Vote
+            </button>
+        </div>
+    </main>
+
+    <footer>
+        <div style="max-width: 1200px; margin: 0 auto; text-align: center; padding: 2rem;">
+            <p>&copy; 2026 School Election System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let selectedVotes = {};
+        let studentData = null;
+
+        // Check if user is logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('api/check-session.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        studentData = data.student;
+                        document.getElementById('studentInfo').innerHTML = `
+                            <p><strong>Welcome, ${studentData.name}!</strong></p>
+                            <p>ID: ${studentData.id} | Class: ${studentData.class}</p>
+                        `;
+                    } else {
+                        // Not logged in, redirect to login
+                        window.location.href = 'login.html';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Session check failed', 'danger');
+                });
+        });
+
+        function selectCandidate(positionId, candidateId) {
+            // Remove selected class from all candidates in this position
+            const cards = document.querySelectorAll(`[onclick*="selectCandidate(${positionId}"]`);
+            cards.forEach(card => card.classList.remove('selected'));
+            
+            // Add selected class to clicked card
+            event.currentTarget.classList.add('selected');
+            
+            // Check the radio button
+            const radio = event.currentTarget.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.checked = true;
+            }
+            
+            // Store selection
+            selectedVotes[positionId] = candidateId;
+            
+            // Check if all positions are selected
+            checkAllSelected();
+        }
+
+        function checkAllSelected() {
+            const totalPositions = 4; // President, VP, Secretary, Treasurer
+            const submitBtn = document.getElementById('submitVote');
+            
+            if (Object.keys(selectedVotes).length === totalPositions) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        function submitVote() {
+            if (!confirm('Are you sure you want to submit your vote? You cannot change it later!')) {
+                return;
+            }
+            
+            const btn = document.getElementById('submitVote');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            btn.disabled = true;
+            
+            // Simulate vote submission
+            setTimeout(() => {
+                showAlert('Vote submitted successfully! Redirecting to results...', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'results.html';
+                }, 2000);
+            }, 1500);
+        }
+
+        function logout() {
+            fetch('logout.php')
+                .then(() => {
+                    window.location.href = 'login.html';
+                });
+        }
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            alert.className = `alert alert-${type}`;
+            alertMessage.textContent = message;
+            alert.style.display = 'flex';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

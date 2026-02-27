@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Election - School Election System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Additional styles for about page */
+        .about-hero {
+            background: linear-gradient(135deg, var(--primary-color), #2E7D32);
+            color: white;
+            padding: 4rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .about-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .about-hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--secondary-color);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .info-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.15);
+        }
+
+        .info-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 100, 0, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 3rem auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: var(--primary-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+        }
+
+        .timeline-content {
+            position: relative;
+            width: calc(50% - 30px);
+            padding: 1.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            left: 0;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            left: 50%;
+            margin-left: 30px;
+        }
+
+        .timeline-date {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 120px;
+            padding: 0.5rem;
+            background: var(--primary-color);
+            color: white;
+            text-align: center;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-date {
+            right: -150px;
+        }
+
+        .timeline-item:nth-child(even) .timeline-date {
+            left: -150px;
+        }
+
+        .guidelines-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .guidelines-list li {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .guidelines-list li:hover {
+            background: #e9ecef;
+            transform: translateX(10px);
+        }
+
+        .guidelines-list i {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+
+        .faq-section {
+            margin: 3rem 0;
+        }
+
+        .faq-item {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .faq-question:hover {
+            background: #e9ecef;
+        }
+
+        .faq-question i {
+            transition: var(--transition);
+        }
+
+        .faq-question.active i {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-answer.show {
+            padding: 1.5rem;
+            max-height: 500px;
+        }
+
+        .contact-section {
+            background: linear-gradient(135deg, var(--primary-color), #2E7D32);
+            color: white;
+            padding: 4rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            margin: 3rem 0;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .contact-item i {
+            font-size: 2rem;
+            color: var(--secondary-color);
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 30px;
+            }
+
+            .timeline-content {
+                width: calc(100% - 80px);
+                margin-left: 80px !important;
+            }
+
+            .timeline-date {
+                left: -70px !important;
+                right: auto !important;
+                width: 80px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <img src="assets/logo.png" alt="School Logo" onerror="this.src='https://via.placeholder.com/50x50?text=Logo'">
+                <h1>SRC Election 2026</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about-election.html" class="active">About</a></li>
+                    <li><a href="results.html">Results</a></li>
+                    <li><a href="login.html" class="login-btn">Login</a></li>
+                    <li><a href="register.html" class="register-btn">Register</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="about-hero animate-on-scroll">
+            <h1><i class="fas fa-info-circle"></i> About SRC Election 2026</h1>
+            <p>Understanding the Student Representative Council Election Process</p>
+        </section>
+
+        <!-- Introduction -->
+        <section class="animate-on-scroll">
+            <div class="card" style="text-align: center;">
+                <h2 class="section-title">What is SRC?</h2>
+                <p style="font-size: 1.1rem; line-height: 1.8; max-width: 800px; margin: 0 auto;">
+                    The Student Representative Council (SRC) is the official body representing student interests 
+                    in our school. The SRC serves as a bridge between students and school administration, ensuring 
+                    that student voices are heard and considered in decision-making processes.
+                </p>
+            </div>
+        </section>
+
+        <!-- Key Information Grid -->
+        <section>
+            <h2 class="section-title">Why Vote?</h2>
+            <div class="info-grid">
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <h3>Voice Your Opinion</h3>
+                    <p>Your vote ensures that your views and concerns are represented in school matters.</p>
+                </div>
+
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                    <h3>Shape the Future</h3>
+                    <p>Elect leaders who will work towards improving student life and academic experience.</p>
+                </div>
+
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Be Part of Change</h3>
+                    <p>Participate in democratic process and contribute to positive school environment.</p>
+                </div>
+
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h3>Choose Leaders</h3>
+                    <p>Select capable students who will effectively represent your interests.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Election Timeline -->
+        <section>
+            <h2 class="section-title">Election Timeline</h2>
+            <div class="timeline">
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <h3>Registration Period</h3>
+                        <p>Students register to become voters in the upcoming election.</p>
+                    </div>
+                    <div class="timeline-date">Feb 1-28, 2026</div>
+                </div>
+
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <h3>Candidate Nomination</h3>
+                        <p>Students nominate themselves or others for various positions.</p>
+                    </div>
+                    <div class="timeline-date">Feb 15-25, 2026</div>
+                </div>
+
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <h3>Campaign Period</h3>
+                        <p>Candidates present their manifestos and campaign for votes.</p>
+                    </div>
+                    <div class="timeline-date">Feb 20-28, 2026</div>
+                </div>
+
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <h3>Voting Day</h3>
+                        <p>Students cast their votes electronically through the system.</p>
+                    </div>
+                    <div class="timeline-date">Mar 1-5, 2026</div>
+                </div>
+
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <h3>Results Announcement</h3>
+                        <p>Winners are announced and new SRC is formed.</p>
+                    </div>
+                    <div class="timeline-date">Mar 6, 2026</div>
+                </div>
+
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <h3>Handover Ceremony</h3>
+                        <p>New SRC members are sworn in and take office.</p>
+                    </div>
+                    <div class="timeline-date">Mar 10, 2026</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Positions Available -->
+        <section>
+            <h2 class="section-title">Positions Available</h2>
+            <div class="info-grid">
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <h3>President</h3>
+                    <p>Leads the SRC, represents students at highest level, chairs meetings, and coordinates all activities.</p>
+                    <ul style="text-align: left; margin-top: 1rem; color: var(--text-light);">
+                        <li>Overall student representation</li>
+                        <li>Liaison with school administration</li>
+                        <li>Lead SRC meetings</li>
+                    </ul>
+                </div>
+
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3>Vice President</h3>
+                    <p>Assists the President, takes charge in their absence, and oversees specific portfolios.</p>
+                    <ul style="text-align: left; margin-top: 1rem; color: var(--text-light);">
+                        <li>Support the President</li>
+                        <li>Coordinate committees</li>
+                        <li>Student welfare</li>
+                    </ul>
+                </div>
+
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h3>Secretary</h3>
+                    <p>Manages records, takes minutes, handles correspondence, and maintains documentation.</p>
+                    <ul style="text-align: left; margin-top: 1rem; color: var(--text-light);">
+                        <li>Record keeping</li>
+                        <li>Meeting minutes</li>
+                        <li>Official communication</li>
+                    </ul>
+                </div>
+
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h3>Treasurer</h3>
+                    <p>Manages SRC funds, prepares budgets, and ensures financial transparency.</p>
+                    <ul style="text-align: left; margin-top: 1rem; color: var(--text-light);">
+                        <li>Financial management</li>
+                        <li>Budget preparation</li>
+                        <li>Expense tracking</li>
+                    </ul>
+                </div>
+
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3>Events Coordinator</h3>
+                    <p>Organizes school events, activities, and student programs.</p>
+                    <ul style="text-align: left; margin-top: 1rem; color: var(--text-light);">
+                        <li>Event planning</li>
+                        <li>Activity coordination</li>
+                        <li>Student engagement</li>
+                    </ul>
+                </div>
+
+                <div class="info-card animate-on-scroll">
+                    <div class="info-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <h3>Public Relations Officer</h3>
+                    <p>Handles publicity, social media, and communication with students.</p>
+                    <ul style="text-align: left; margin-top: 1rem; color: var(--text-light);">
+                        <li>Social media management</li>
+                        <li>Public announcements</li>
+                        <li>Student feedback</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Voting Guidelines -->
+        <section>
+            <h2 class="section-title">Voting Guidelines</h2>
+            <div class="card">
+                <ul class="guidelines-list">
+                    <li class="animate-on-scroll">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>One Vote Per Student</strong>
+                            <p>Each student can only vote once. Multiple voting is not permitted.</p>
+                        </div>
+                    </li>
+                    <li class="animate-on-scroll">
+                        <i class="fas fa-id-card"></i>
+                        <div>
+                            <strong>Valid Student ID Required</strong>
+                            <p>Use your official student ID for registration and login.</p>
+                        </div>
+                    </li>
+                    <li class="animate-on-scroll">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <strong>Voting Period</strong>
+                            <p>Voting is open from March 1-5, 2026. Late votes cannot be accepted.</p>
+                        </div>
+                    </li>
+                    <li class="animate-on-scroll">
+                        <i class="fas fa-lock"></i>
+                        <div>
+                            <strong>Secret Ballot</strong>
+                            <p>Your vote is anonymous and cannot be traced back to you.</p>
+                        </div>
+                    </li>
+                    <li class="animate-on-scroll">
+                        <i class="fas fa-gavel"></i>
+                        <div>
+                            <strong>Fair Campaigning</strong>
+                            <p>Candidates must follow campaign rules and ethical guidelines.</p>
+                        </div>
+                    </li>
+                    <li class="animate-on-scroll">
+                        <i class="fas fa-flag"></i>
+                        <div>
+                            <strong>No Vote Buying</strong>
+                            <p>Any form of vote buying or selling is strictly prohibited.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="faq-section">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            
+            <div class="faq-item animate-on-scroll">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>How do I register to vote?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Click on the "Register" button on the homepage. Fill in your full name, student ID, class, and create a password. After registration, your account will be verified by the admin before you can vote.</p>
+                </div>
+            </div>
+
+            <div class="faq-item animate-on-scroll">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Can I change my vote after submitting?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>No, votes cannot be changed once submitted. Please review your choices carefully before confirming your vote.</p>
+                </div>
+            </div>
+
+            <div class="faq-item animate-on-scroll">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>What if I forget my password?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Contact the SRC advisor or school administration to reset your password. They will verify your identity and help you regain access.</p>
+                </div>
+            </div>
+
+            <div class="faq-item animate-on-scroll">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>How are results calculated?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Results are calculated automatically by the system. Each vote is counted once, and the candidate with the highest number of votes wins. In case of a tie, a runoff election may be held.</p>
+                </div>
+            </div>
+
+            <div class="faq-item animate-on-scroll">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Can I vote from my phone?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Yes! The voting system is mobile-responsive and works on smartphones, tablets, and computers. You can vote from any device with internet access.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Information -->
+        <section class="contact-section animate-on-scroll">
+            <h2 style="font-size: 2rem; margin-bottom: 1rem;">Need Help?</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 2rem;">Contact the Election Committee for assistance</p>
+            
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>election@school.edu</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <span>+1 234 567 890</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Room 101, Admin Building</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Mon-Fri: 9AM - 4PM</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section style="text-align: center; margin: 4rem 0;">
+            <h2 style="color: var(--primary-color); margin-bottom: 1rem;">Ready to Make Your Voice Heard?</h2>
+            <p style="margin-bottom: 2rem;">Register now and participate in shaping your school's future.</p>
+            <a href="register.html" class="btn btn-primary" style="font-size: 1.2rem; padding: 1rem 3rem;">
+                <i class="fas fa-vote-yea"></i> Register to Vote
+            </a>
+        </section>
+    </main>
+
+    <footer>
+        <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+            <div>
+                <h4 style="margin-bottom: 1rem;">About SRC</h4>
+                <p>The Student Representative Council represents student interests and works to improve school life for all students.</p>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 1rem;">Quick Links</h4>
+                <ul style="list-style: none;">
+                    <li><a href="index.html" style="color: var(--white);">Home</a></li>
+                    <li><a href="about-election.html" style="color: var(--white);">About</a></li>
+                    <li><a href="results.html" style="color: var(--white);">Results</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 1rem;">Contact</h4>
+                <p>Email: src@school.edu</p>
+                <p>Room: Student Affairs Office</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            <p>&copy; 2026 School Election System. All rights reserved.</p>
+            <p>Powered by Student Representative Council</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        function toggleFAQ(element) {
+            element.classList.toggle('active');
+            const answer = element.nextElementSibling;
+            answer.classList.toggle('show');
+            
+            // Close other FAQs
+            const allFAQs = document.querySelectorAll('.faq-question');
+            allFAQs.forEach(faq => {
+                if (faq !== element && faq.classList.contains('active')) {
+                    faq.classList.remove('active');
+                    faq.nextElementSibling.classList.remove('show');
+                }
+            });
+        }
+
+        // Auto-expand FAQ if URL has hash
+        window.addEventListener('load', function() {
+            if (window.location.hash) {
+                const id = window.location.hash.substring(1);
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+    </script>
+
+    <style>
+        footer {
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 3rem 2rem 1rem;
+            margin-top: 4rem;
+        }
+        
+        footer a {
+            color: var(--white);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        footer a:hover {
+            color: var(--secondary-color);
+            padding-left: 5px;
+        }
+    </style>
+</body>
+</html>

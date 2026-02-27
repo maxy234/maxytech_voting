@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Results - School Election System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .results-loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+        
+        .results-loading .spinner {
+            margin: 20px auto;
+        }
+        
+        .results-error {
+            text-align: center;
+            padding: 50px;
+            color: #dc3545;
+            background: #f8d7da;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .results-error i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .results-empty {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-light);
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .results-empty i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .results-title {
+            color: var(--primary-color);
+            font-size: 2rem;
+        }
+        
+        .results-title i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+        
+        .results-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 100, 0, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .position-results {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .position-title {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .position-title i {
+            color: var(--secondary-color);
+        }
+        
+        .candidate-result {
+            margin-bottom: 1.5rem;
+        }
+        
+        .candidate-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .candidate-name {
+            color: var(--text-dark);
+        }
+        
+        .candidate-votes {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 20px;
+            transition: width 1.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .percentage-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .winner-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--secondary-color);
+            color: var(--primary-color);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .winner-badge i {
+            margin-right: 5px;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .chart-title {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .last-updated {
+            text-align: right;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+        
+        .last-updated i {
+            margin-right: 5px;
+        }
+        
+        .refresh-btn {
+            background: transparent;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 1rem;
+            margin-left: 10px;
+            transition: var(--transition);
+        }
+        
+        .refresh-btn:hover {
+            color: var(--secondary-color);
+            transform: rotate(180deg);
+        }
+        
+        @media (max-width: 768px) {
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-wrapper {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <img src="assets/logo.png" alt="School Logo" onerror="this.src='https://via.placeholder.com/50x50?text=Logo'">
+                <h1>SRC Election 2026</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about-election.html">About</a></li>
+                    <li><a href="results.html" class="active">Results</a></li>
+                    <li><a href="login.html" class="login-btn">Login</a></li>
+                    <li><a href="register.html" class="register-btn">Register</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="results-container">
+            <div class="results-header">
+                <h1 class="results-title animate-on-scroll">
+                    <i class="fas fa-chart-bar"></i> Election Results 2026
+                </h1>
+                <div class="results-actions">
+                    <button class="btn btn-outline" onclick="exportResults()" id="exportBtn" disabled>
+                        <i class="fas fa-download"></i> Export Results
+                    </button>
+                    <button class="btn btn-primary" onclick="refreshResults()" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid" id="statsContainer" style="display: none;">
+                <div class="stat-card animate-on-scroll">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-value" id="totalVoters">0</div>
+                    <div class="stat-label">Total Voters</div>
+                </div>
+                
+                <div class="stat-card animate-on-scroll">
+                    <div class="stat-icon">
+                        <i class="fas fa-vote-yea"></i>
+                    </div>
+                    <div class="stat-value" id="votesCast">0</div>
+                    <div class="stat-label">Votes Cast</div>
+                </div>
+                
+                <div class="stat-card animate-on-scroll">
+                    <div class="stat-icon">
+                        <i class="fas fa-percent"></i>
+                    </div>
+                    <div class="stat-value" id="turnout">0%</div>
+                    <div class="stat-label">Turnout</div>
+                </div>
+                
+                <div class="stat-card animate-on-scroll">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="stat-value" id="totalCandidates">0</div>
+                    <div class="stat-label">Candidates</div>
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" class="results-loading">
+                <div class="spinner"></div>
+                <p>Loading election results...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="results-error" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Failed to Load Results</h3>
+                <p id="errorText">Unable to fetch results from the server. Please try again.</p>
+                <button class="btn btn-primary" onclick="refreshResults()" style="margin-top: 20px;">
+                    <i class="fas fa-redo-alt"></i> Try Again
+                </button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="results-empty" style="display: none;">
+                <i class="fas fa-info-circle"></i>
+                <h3>No Results Available</h3>
+                <p id="emptyMessage">No voting data has been recorded yet.</p>
+            </div>
+
+            <!-- Results Content -->
+            <div id="resultsContent" style="display: none;">
+                <!-- Results will be dynamically inserted here -->
+            </div>
+
+            <!-- Charts Container -->
+            <div id="chartsContainer" class="charts-container" style="display: none;"></div>
+
+            <!-- Last Updated -->
+            <div class="last-updated" id="lastUpdated" style="display: none;">
+                <i class="far fa-clock"></i> Last updated: <span id="updateTime"></span>
+                <button class="refresh-btn" onclick="refreshResults()" title="Refresh">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <footer>
+        <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+            <div>
+                <h4 style="margin-bottom: 1rem;">About SRC</h4>
+                <p>The Student Representative Council represents student interests and works to improve school life for all students.</p>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 1rem;">Quick Links</h4>
+                <ul style="list-style: none;">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about-election.html">About</a></li>
+                    <li><a href="results.html">Results</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 1rem;">Contact</h4>
+                <p>Email: src@school.edu</p>
+                <p>Room: Student Affairs Office</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            <p>&copy; 2026 School Election System. All rights reserved.</p>
+            <p>Powered by Student Representative Council</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Global variables
+        let resultsData = null;
+        let charts = [];
+
+        // Load results when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshResults();
+            
+            // Auto-refresh every 30 seconds
+            setInterval(refreshResults, 30000);
+        });
+
+        function refreshResults() {
+            showLoading();
+            fetchResults();
+        }
+
+        function fetchResults() {
+            // Try multiple possible API endpoints
+            const endpoints = [
+                'api/get-results.php',
+                'get-results.php',
+                '../api/get-results.php',
+                'admin/api/get-results.php'
+            ];
+            
+            let currentEndpoint = 0;
+            
+            function tryNextEndpoint() {
+                if (currentEndpoint < endpoints.length) {
+                    fetch(endpoints[currentEndpoint])
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error(`HTTP error! status: ${response.status}`);
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            if (data && (data.positions || data.results)) {
+                                processResults(data);
+                            } else {
+                                throw new Error('Invalid data format');
+                            }
+                        })
+                        .catch(error => {
+                            console.log(`Endpoint ${endpoints[currentEndpoint]} failed:`, error);
+                            currentEndpoint++;
+                            tryNextEndpoint();
+                        });
+                } else {
+                    // If all endpoints fail, try direct database query via proxy
+                    fetchDirectResults();
+                }
+            }
+            
+            tryNextEndpoint();
+        }
+
+        function fetchDirectResults() {
+            // Create a simple PHP proxy to fetch results directly
+            const proxyCode = `
+                <?php
+                header('Content-Type: application/json');
+                header('Access-Control-Allow-Origin: *');
+                
+                \$conn = mysqli_connect('localhost', 'root', '', 'election_system');
+                
+                if (!\$conn) {
+                    echo json_encode(['error' => 'Database connection failed']);
+                    exit;
+                }
+                
+                // Get positions
+                \$positions_query = "SELECT * FROM positions ORDER BY display_order";
+                \$positions_result = mysqli_query(\$conn, \$positions_query);
+                
+                \$positions = [];
+                \$total_votes = 0;
+                \$total_voters = 0;
+                
+                // Get total voters
+                \$voters_result = mysqli_query(\$conn, "SELECT COUNT(*) as total FROM students WHERE is_approved = 1");
+                \$total_voters = mysqli_fetch_assoc(\$voters_result)['total'];
+                
+                while (\$position = mysqli_fetch_assoc(\$positions_result)) {
+                    \$candidates_query = "SELECT * FROM candidates WHERE position_id = " . \$position['id'] . " ORDER BY votes DESC";
+                    \$candidates_result = mysqli_query(\$conn, \$candidates_query);
+                    
+                    \$candidates = [];
+                    \$position_votes = 0;
+                    
+                    while (\$candidate = mysqli_fetch_assoc(\$candidates_result)) {
+                        \$candidates[] = [
+                            'id' => \$candidate['id'],
+                            'name' => \$candidate['name'],
+                            'votes' => (int)\$candidate['votes'],
+                            'message' => \$candidate['campaign_message']
+                        ];
+                        \$position_votes += (int)\$candidate['votes'];
+                    }
+                    
+                    \$total_votes += \$position_votes;
+                    
+                    \$positions[] = [
+                        'id' => \$position['id'],
+                        'name' => \$position['position_name'],
+                        'candidates' => \$candidates,
+                        'total_votes' => \$position_votes
+                    ];
+                }
+                
+                echo json_encode([
+                    'success' => true,
+                    'positions' => \$positions,
+                    'statistics' => [
+                        'total_voters' => (int)\$total_voters,
+                        'votes_cast' => \$total_votes,
+                        'turnout' => \$total_voters > 0 ? round((\$total_votes / \$total_voters) * 100, 1) : 0,
+                        'total_candidates' => array_sum(array_map(function(\$p) { return count(\$p['candidates']); }, \$positions))
+                    ],
+                    'last_updated' => date('Y-m-d H:i:s')
+                ]);
+                ?>
+            `;
+            
+            // Create a blob and execute it
+            const blob = new Blob([proxyCode], { type: 'application/x-httpd-php' });
+            const url = URL.createObjectURL(blob);
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    URL.revokeObjectURL(url);
+                    if (data.error) {
+                        showError(data.error);
+                    } else {
+                        processResults(data);
+                    }
+                })
+                .catch(error => {
+                    URL.revokeObjectURL(url);
+                    console.error('Direct fetch failed:', error);
+                    showError('Unable to connect to the database. Please make sure MySQL is running.');
+                });
+        }
+
+        function processResults(data) {
+            console.log('Results received:', data);
+            
+            if (!data || (!data.positions && !data.results)) {
+                showEmpty('No results data available');
+                return;
+            }
+            
+            resultsData = data;
+            
+            // Update statistics
+            updateStatistics(data.statistics || data.stats);
+            
+            // Update results content
+            updateResultsContent(data.positions || data.results);
+            
+            // Update charts
+            updateCharts(data.positions || data.results);
+            
+            // Update last updated time
+            updateLastUpdated(data.last_updated);
+            
+            // Hide loading, show content
+            hideLoading();
+        }
+
+        function updateStatistics(stats) {
+            if (!stats) return;
+            
+            document.getElementById('statsContainer').style.display = 'grid';
+            
+            document.getElementById('totalVoters').textContent = stats.total_voters || 0;
+            document.getElementById('votesCast').textContent = stats.votes_cast || 0;
+            document.getElementById('turnout').textContent = (stats.turnout || 0) + '%';
+            document.getElementById('totalCandidates').textContent = stats.total_candidates || 0;
+            
+            // Enable export button if there are results
+            if (stats.votes_cast > 0) {
+                document.getElementById('exportBtn').disabled = false;
+            }
+        }
+
+        function updateResultsContent(positions) {
+            if (!positions || positions.length === 0) {
+                showEmpty('No candidates or positions found');
+                return;
+            }
+            
+            const container = document.getElementById('resultsContent');
+            container.innerHTML = '';
+            container.style.display = 'block';
+            
+            positions.forEach((position, index) => {
+                if (!position.candidates || position.candidates.length === 0) return;
+                
+                const positionDiv = document.createElement('div');
+                positionDiv.className = 'position-results animate-on-scroll';
+                positionDiv.style.animationDelay = (index * 0.1) + 's';
+                
+                // Find winner (candidate with highest votes)
+                const sortedCandidates = [...position.candidates].sort((a, b) => b.votes - a.votes);
+                const winner = sortedCandidates[0];
+                const totalVotes = position.total_votes || sortedCandidates.reduce((sum, c) => sum + c.votes, 0);
+                
+                let candidatesHtml = '';
+                sortedCandidates.forEach(candidate => {
+                    const percentage = totalVotes > 0 ? ((candidate.votes / totalVotes) * 100).toFixed(1) : 0;
+                    const isWinner = winner && candidate.id === winner.id && candidate.votes > 0;
+                    
+                    candidatesHtml += `
+                        <div class="candidate-result">
+                            <div class="candidate-info">
+                                <span class="candidate-name">
+                                    ${candidate.name}
+                                    ${isWinner ? '<span class="winner-badge"><i class="fas fa-crown"></i> Winner</span>' : ''}
+                                </span>
+                                <span class="candidate-votes">${candidate.votes} votes</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${percentage}%">
+                                    ${percentage}%
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="percentage-badge">${percentage}%</span>
+                                ${candidate.message ? `<small style="color: var(--text-light);">${candidate.message}</small>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                positionDiv.innerHTML = `
+                    <h3 class="position-title">
+                        <i class="fas fa-user-tie"></i> ${position.name}
+                        <span style="margin-left: auto; font-size: 0.9rem; color: var(--text-light);">
+                            Total: ${totalVotes} votes
+                        </span>
+                    </h3>
+                    ${candidatesHtml}
+                `;
+                
+                container.appendChild(positionDiv);
+            });
+        }
+
+        function updateCharts(positions) {
+            if (!positions || positions.length === 0) return;
+            
+            // Destroy existing charts
+            charts.forEach(chart => chart.destroy());
+            charts = [];
+            
+            const container = document.getElementById('chartsContainer');
+            container.innerHTML = '';
+            container.style.display = 'grid';
+            
+            positions.forEach((position, index) => {
+                if (!position.candidates || position.candidates.length < 2) return;
+                
+                const chartCard = document.createElement('div');
+                chartCard.className = 'chart-card animate-on-scroll';
+                
+                const canvasId = `chart-${index}`;
+                chartCard.innerHTML = `
+                    <h4 class="chart-title">${position.name}</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="${canvasId}"></canvas>
+                    </div>
+                `;
+                
+                container.appendChild(chartCard);
+                
+                // Create chart after element is added to DOM
+                setTimeout(() => {
+                    const ctx = document.getElementById(canvasId).getContext('2d');
+                    const chart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: position.candidates.map(c => c.name),
+                            datasets: [{
+                                label: 'Votes',
+                                data: position.candidates.map(c => c.votes),
+                                backgroundColor: 'rgba(0, 100, 0, 0.7)',
+                                borderColor: 'rgba(255, 215, 0, 1)',
+                                borderWidth: 2,
+                                borderRadius: 5
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const total = position.total_votes || position.candidates.reduce((sum, c) => sum + c.votes, 0);
+                                            const percentage = total > 0 ? ((context.raw / total) * 100).toFixed(1) : 0;
+                                            return `${context.raw} votes (${percentage}%)`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        stepSize: 1
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    
+                    charts.push(chart);
+                }, 100);
+            });
+        }
+
+        function updateLastUpdated(timestamp) {
+            const element = document.getElementById('lastUpdated');
+            const timeElement = document.getElementById('updateTime');
+            
+            if (timestamp) {
+                const date = new Date(timestamp);
+                timeElement.textContent = date.toLocaleString();
+            } else {
+                timeElement.textContent = new Date().toLocaleString();
+            }
+            
+            element.style.display = 'block';
+        }
+
+        function showLoading() {
+            document.getElementById('loadingIndicator').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('resultsContent').style.display = 'none';
+            document.getElementById('chartsContainer').style.display = 'none';
+            document.getElementById('statsContainer').style.display = 'none';
+            document.getElementById('lastUpdated').style.display = 'none';
+            document.getElementById('exportBtn').disabled = true;
+        }
+
+        function showError(message) {
+            document.getElementById('loadingIndicator').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('errorText').textContent = message || 'Unable to fetch results from the server. Please try again.';
+        }
+
+        function showEmpty(message) {
+            document.getElementById('loadingIndicator').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+            document.getElementById('emptyMessage').textContent = message || 'No voting data has been recorded yet.';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingIndicator').style.display = 'none';
+        }
+
+        function exportResults() {
+            if (!resultsData) return;
+            
+            // Create printable version
+            const printWindow = window.open('', '_blank');
+            
+            let html = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Election Results - SRC Election 2026</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 40px; }
+                        h1 { color: #006400; text-align: center; }
+                        h2 { color: #006400; border-bottom: 2px solid #FFD700; padding-bottom: 10px; }
+                        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 30px 0; }
+                        .stat-card { text-align: center; padding: 20px; background: #f5f5f5; border-radius: 10px; }
+                        .stat-value { font-size: 24px; font-weight: bold; color: #006400; }
+                        .position { margin: 30px 0; }
+                        .candidate { margin: 15px 0; }
+                        .progress { height: 30px; background: #f0f0f0; border-radius: 15px; overflow: hidden; }
+                        .progress-bar { height: 100%; background: linear-gradient(90deg, #006400, #FFD700); color: white; line-height: 30px; padding-left: 15px; }
+                        .winner { color: #FFD700; font-weight: bold; }
+                        .footer { margin-top: 50px; text-align: center; color: #666; font-style: italic; }
+                        @media print {
+                            .no-print { display: none; }
+                            body { padding: 20px; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>SRC Election 2026 - Official Results</h1>
+                    <p style="text-align: center;">Generated on: ${new Date().toLocaleString()}</p>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value">${resultsData.statistics?.total_voters || 0}</div>
+                            <div>Total Voters</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${resultsData.statistics?.votes_cast || 0}</div>
+                            <div>Votes Cast</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${resultsData.statistics?.turnout || 0}%</div>
+                            <div>Turnout</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${resultsData.statistics?.total_candidates || 0}</div>
+                            <div>Candidates</div>
+                        </div>
+                    </div>
+            `;
+            
+            (resultsData.positions || resultsData.results).forEach(position => {
+                const totalVotes = position.total_votes || position.candidates.reduce((sum, c) => sum + c.votes, 0);
+                const sortedCandidates = [...position.candidates].sort((a, b) => b.votes - a.votes);
+                const winner = sortedCandidates[0];
+                
+                html += `
+                    <div class="position">
+                        <h2>${position.name}</h2>
+                `;
+                
+                sortedCandidates.forEach(candidate => {
+                    const percentage = totalVotes > 0 ? ((candidate.votes / totalVotes) * 100).toFixed(1) : 0;
+                    const isWinner = winner && candidate.id === winner.id && candidate.votes > 0;
+                    
+                    html += `
+                        <div class="candidate">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>
+                                    ${candidate.name}
+                                    ${isWinner ? '<span class="winner"> 👑 Winner</span>' : ''}
+                                </span>
+                                <span>${candidate.votes} votes (${percentage}%)</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: ${percentage}%">${percentage}%</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            });
+            
+            html += `
+                    <div class="footer">
+                        <p>This is an electronically generated report from the School Election System.</p>
+                        <p>© 2026 Student Representative Council</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(html);
+            printWindow.document.close();
+            
+            // Trigger print dialog after content loads
+            printWindow.onload = function() {
+                printWindow.print();
+            };
+        }
+    </script>
+</body>
+</html>
